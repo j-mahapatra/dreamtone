@@ -1,16 +1,12 @@
-import base64
 import os
 import uuid
-from typing import List
 
 import boto3
 import modal
-import requests
 from class_definitions import (
     GenerateFromDescribedLyricsRequest,
     GenerateFromDescriptionRequest,
     GenerateFromLyricsRequest,
-    GenerateMusicResponse,
     GenerateMusicResponseS3,
 )
 from prompts import (
@@ -110,7 +106,7 @@ class MusicGeneratorServer:
         full_prompt = get_lyrics_generator_prompt(description)
         return self.prompt_qwen(full_prompt)
 
-    def generate_categories(self, description) -> List[str]:
+    def generate_categories(self, description) -> list[str]:
         prompt = get_category_generator_prompt(description)
         result = self.prompt_qwen(prompt)
         categories = result.split(",")
@@ -233,4 +229,4 @@ class MusicGeneratorServer:
 
 @app.local_entrypoint()
 def main():
-    server = MusicGeneratorServer()
+    MusicGeneratorServer()

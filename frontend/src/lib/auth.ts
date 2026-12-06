@@ -6,7 +6,6 @@ import {
   polar,
   checkout,
   portal,
-  usage,
   webhooks,
 } from "@polar-sh/better-auth";
 import { env } from "@/env";

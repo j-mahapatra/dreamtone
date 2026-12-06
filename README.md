@@ -68,7 +68,7 @@ To get a local copy up and running, follow these simple steps.
 
 Make sure you have Node.js and a package manager installed.
 
-- Node.js (v18.0 or later)
+- Node.js (v20.9.0 or later)
 - npm, yarn, or pnpm
 
 ### Installation
@@ -92,7 +92,7 @@ Make sure you have Node.js and a package manager installed.
     npm install
     ```
 5.  **Set up Environment Variables**
-    Create a `.env` file using the `.env.example` add your necessary API keys and configuration:
+    Copy `.env.example` to `.env` and fill in your API keys and configuration. Set `BETTER_AUTH_URL` to the app's public URL when deploying.
 
 ## 🤝 Contributing
 

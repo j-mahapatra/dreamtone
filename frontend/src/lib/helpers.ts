@@ -3,7 +3,7 @@ function removeNullAndUndefinedKeys(
 ): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(obj).filter(
-      ([key, value]) => value !== null && value !== undefined,
+      ([, value]) => value !== null && value !== undefined,
     ),
   );
 }

@@ -1,5 +1,3 @@
-from typing import List
-
 from pydantic import BaseModel
 
 
@@ -32,4 +30,4 @@ class GenerateFromDescribedLyricsRequest(AudioGenerationBase):
 class GenerateMusicResponseS3(BaseModel):
     s3_filekey: str
     cover_image_s3_filekey: str
-    categories: List[str]
+    categories: list[str]
