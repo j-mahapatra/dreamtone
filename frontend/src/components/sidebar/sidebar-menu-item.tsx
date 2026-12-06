@@ -1,41 +1,38 @@
 "use client";
 
 import { Home, Music } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
 export function SidebarMenuItems() {
   const pathname = usePathname();
 
-  let items = [
+  const items = [
     {
       title: "Home",
       url: "/home",
       icon: Home,
-      isActive: false,
     },
     {
       title: "Create Music",
       url: "/create",
       icon: Music,
-      isActive: false,
     },
   ];
-
-  items = items.map((item) => ({
-    ...item,
-    isActive: item.url === pathname,
-  }));
 
   return (
     <>
       {items.map((item) => (
         <SidebarMenuItem key={item.title}>
-          <SidebarMenuButton asChild isActive={item.isActive}>
-            <a href={item.url}>
+          <SidebarMenuButton asChild isActive={item.url === pathname}>
+            <Link
+              href={item.url}
+              aria-current={item.url === pathname ? "page" : undefined}
+            >
               <item.icon />
               <span>{item.title}</span>
-            </a>
+            </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
       ))}

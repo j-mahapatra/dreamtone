@@ -1,0 +1,485 @@
+.page {
+  container-type: inline-size;
+  --accent-surface: color-mix(in srgb, var(--card), var(--primary) 8%);
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(14px, 2.4vw, 30px);
+  background: color-mix(in srgb, var(--background), var(--muted) 38%);
+}
+
+.banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 132px;
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid #4f305d;
+  border-radius: 16px;
+  background: #1d1026;
+  color: #fff8ff;
+}
+
+.bannerImage {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 auto;
+  width: min(100%, 760px);
+}
+
+.bannerImage img {
+  object-fit: cover;
+  object-position: right center;
+}
+
+.banner::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    96deg,
+    #1d1026 8%,
+    #1d1026ea 39%,
+    #1d1026a6 65%,
+    #1d102626
+  );
+  content: "";
+}
+
+.banner h1 {
+  font-size: clamp(29px, 4vw, 43px);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+}
+
+.banner p {
+  max-width: 33ch;
+  margin-top: 7px;
+  color: #ebd8f4;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.workbench {
+  display: grid;
+  align-items: start;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+@container (min-width: 690px) {
+  .workbench {
+    grid-template-columns: minmax(300px, 0.88fr) minmax(0, 1.12fr);
+  }
+}
+
+.panel {
+  --panel-padding: clamp(13px, 2vw, 20px);
+  --pending-ink: #82550d;
+  --error-ink: #a82a47;
+  --published-ink: #236047;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 1px 2px #140d2010;
+}
+
+:global(.dark) .panel {
+  --pending-ink: #f3c578;
+  --error-ink: #ffa3b4;
+  --published-ink: #a3e3c3;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px var(--panel-padding);
+  border-bottom: 1px solid var(--border);
+}
+
+.panelHeader h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.panelIcon,
+.trackArtwork,
+.playIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.panelIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--card), var(--primary) 13%);
+  color: var(--primary);
+}
+
+.composerBody,
+.libraryBody {
+  padding: var(--panel-padding);
+}
+
+.modeList {
+  display: flex;
+  width: 100%;
+  height: 43px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  background: var(--accent-surface);
+}
+
+.modeTab {
+  cursor: pointer;
+}
+
+.modeTab[data-state="active"] {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.fields[hidden] {
+  display: none;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.field label,
+.instrumental label {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.fieldHint {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.writingArea,
+.styleArea {
+  resize: vertical;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--card), var(--muted) 55%);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.writingArea {
+  min-height: 116px;
+}
+
+.styleArea {
+  min-height: 60px;
+}
+
+.chips,
+.lyricsModes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 33px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.chip svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.chip:hover:not(:disabled),
+.chip[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--border), var(--primary) 36%);
+  background: var(--accent-surface);
+  color: var(--foreground);
+}
+
+.chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.instrumental {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--accent-surface);
+}
+
+.instrumental p {
+  margin-top: 4px;
+}
+
+.composerFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px var(--panel-padding);
+  border-top: 1px solid var(--border);
+}
+
+.generate {
+  min-height: 42px;
+  padding-inline: 14px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.libraryToolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search > svg {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  color: var(--muted-foreground);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.search input {
+  padding-left: 34px;
+  border-radius: 8px;
+}
+
+.refresh {
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.trackCount {
+  margin-block: 12px 7px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.tracks {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 7px 5px 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  transition: background-color 150ms ease;
+}
+
+.track:hover,
+.track:focus-within {
+  background: var(--accent-surface);
+}
+
+.trackMain {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  border-radius: 7px;
+  text-align: start;
+}
+
+button.trackMain {
+  cursor: pointer;
+}
+
+button.trackMain:disabled {
+  cursor: progress;
+}
+
+.trackArtwork {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--card), var(--primary) 13%);
+  color: var(--primary);
+}
+
+.trackArtwork img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.playIcon {
+  z-index: 1;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--primary);
+}
+
+.trackMain:hover .playIcon,
+.trackMain:focus-visible .playIcon {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.trackText {
+  min-width: 0;
+}
+
+.trackTitle,
+.trackDetails {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trackTitle {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.trackDetails {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.status {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.trackArtwork[data-tone="pending"],
+.status[data-tone="pending"] {
+  background: color-mix(in srgb, var(--card), var(--pending-ink) 12%);
+  color: var(--pending-ink);
+}
+
+.trackArtwork[data-tone="error"],
+.status[data-tone="error"] {
+  background: color-mix(in srgb, var(--card), var(--error-ink) 10%);
+  color: var(--error-ink);
+}
+
+.status[data-tone="published"] {
+  background: color-mix(in srgb, var(--card), var(--published-ink) 11%);
+  color: var(--published-ink);
+}
+
+.trackMenu {
+  flex: none;
+  width: 34px;
+  height: 36px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  border: 1px dashed var(--border);
+  border-radius: 9px;
+}
+
+.empty h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.empty p,
+.listLoading {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.listLoading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: var(--panel-padding);
+}
+
+.chip:focus-visible,
+.trackMain:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@container (max-width: 420px) {
+  .generate {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .track {
+    transition: none;
+  }
+}

@@ -1,0 +1,129 @@
+.page {
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(14px, 2.4vw, 30px);
+  background: color-mix(in srgb, var(--background), var(--muted) 32%);
+}
+
+.intro {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 340px);
+  align-items: end;
+  gap: 24px;
+  overflow: hidden;
+  padding: clamp(17px, 2.2vw, 28px);
+  border: 1px solid #49315a;
+  border-radius: 16px;
+  background: #1e1327;
+  color: #fff8ff;
+}
+
+.introArt {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 auto;
+  width: min(100%, 640px);
+}
+
+.introArt img {
+  object-fit: cover;
+  object-position: center 52%;
+}
+
+.intro::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #1e1327 20%, #1e1327df 52%, #1e132756);
+  content: "";
+}
+
+.intro h1 {
+  font-size: clamp(26px, 3vw, 39px);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.048em;
+}
+
+.introCopy p,
+.empty p {
+  margin-top: 5px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.introCopy p {
+  color: #e2d6eb;
+}
+
+.create {
+  min-height: 40px;
+  margin-top: 15px;
+  border-radius: 9px;
+  background: #ddc5ff;
+  color: #2e154e;
+}
+
+.create:hover {
+  background: #f0e3ff;
+}
+
+.create:focus-visible {
+  outline: 2px solid #f0e3ff;
+  outline-offset: 3px;
+}
+
+.featured {
+  --card: #271a31;
+  --card-foreground: #fff8ff;
+  --border: #6a507a;
+  --muted: #382644;
+  --muted-foreground: #e2d6eb;
+  --primary: #ddc5ff;
+  --primary-foreground: #2e154e;
+}
+
+.featured h2 {
+  margin-bottom: 8px;
+  color: #f4e6ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.empty svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.empty h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+@media (max-width: 900px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .featured {
+    display: none;
+  }
+
+  .intro::after {
+    background: linear-gradient(90deg, #1e1327 0%, #1e1327c0 65%, #1e132780);
+  }
+}

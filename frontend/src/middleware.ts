@@ -15,5 +15,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!$|auth/sign-in|auth/sign-up|_next|api).*)"],
+  matcher: ["/((?!$|auth/sign-in|auth/sign-up|_next|api|favicon\\.ico$).*)"],
 };

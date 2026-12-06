@@ -1,19 +1,10 @@
+import { checkAuth } from "@/actions/auth";
 import { getPresignedUrl } from "@/actions/aws";
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import React from "react";
 import { SongList } from "./song-list";
 
 export async function SongListFetcher() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) {
-    redirect("/auth/sign-in");
-  }
+  const session = await checkAuth();
 
   const songs = await db.song.findMany({
     where: {

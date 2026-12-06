@@ -18,7 +18,6 @@ export async function createSong(generateRequest: GenerateRequest) {
   const session = await checkAuth();
 
   await queueSong(generateRequest, 7.5, session.user.id);
-  await queueSong(generateRequest, 15, session.user.id);
 
   revalidatePath("/create");
 }

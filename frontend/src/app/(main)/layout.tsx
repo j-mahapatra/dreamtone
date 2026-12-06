@@ -1,21 +1,13 @@
+import { checkAuth } from "@/actions/auth";
 import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { Soundbar } from "@/components/soundbar";
 import { SidebarInset } from "@/components/ui/sidebar";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
 export default async function MainLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) {
-    redirect("/auth/sign-in");
-  }
+  await checkAuth();
 
   return (
     <div className="flex h-full w-full flex-1">

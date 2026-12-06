@@ -1,144 +1,130 @@
+import { checkAuth } from "@/actions/auth";
 import { getPresignedUrl } from "@/actions/aws";
 import SongCard from "@/components/home/song-card";
-import { auth } from "@/lib/auth";
+import { TrackLibrary } from "@/components/home/track-library";
+import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
-import { Globe2, Music } from "lucide-react";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { AudioLines, LoaderCircle, Plus } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import studioVinyl from "../../../../public/images/studio-vinyl.webp";
+import styles from "./home.module.css";
 
-export default async function CreatePage() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) {
-    redirect("/auth/sign-in");
-  }
-
-  const userId = session.user.id;
-
+async function loadTracks() {
+  const session = await checkAuth();
   const songs = await db.song.findMany({
-    where: {
-      published: true,
-    },
-    include: {
-      User: {
-        select: {
-          name: true,
-        },
+    where: { published: true },
+    select: {
+      id: true,
+      title: true,
+      prompt: true,
+      listenCount: true,
+      thumbnailS3Key: true,
+      User: { select: { name: true } },
+      _count: { select: { likes: true } },
+      categories: { select: { id: true, name: true } },
+      likes: {
+        where: { userId: session.user.id },
+        select: { songId: true },
       },
-      _count: {
-        select: {
-          likes: true,
-        },
-      },
-      categories: true,
-      likes: userId
-        ? {
-            where: {
-              userId: userId,
-            },
-          }
-        : false,
     },
-    orderBy: {
-      createdAt: "desc",
-    },
+    orderBy: { createdAt: "desc" },
     take: 100,
   });
 
-  const songsWithUrls = await Promise.all(
-    songs.map(async (song) => {
-      const thumbnailUrl = song.thumbnailS3Key
-        ? await getPresignedUrl(song.thumbnailS3Key)
-        : null;
+  return Promise.all(
+    songs.map(async ({ thumbnailS3Key, User, _count, likes, ...track }) => ({
+      ...track,
+      creatorName: User.name,
+      likesCount: _count.likes,
+      isLiked: likes.length > 0,
+      thumbnailUrl: thumbnailS3Key
+        ? await getPresignedUrl(thumbnailS3Key)
+        : null,
+    })),
+  );
+}
 
-      return {
-        ...song,
-        thumbnailUrl,
-      };
-    }),
+type TrackRequest = ReturnType<typeof loadTracks>;
+
+async function FeaturedTrack({ tracks }: { tracks: TrackRequest }) {
+  const results = await tracks;
+  if (results.length < 2) return null;
+
+  const featured = results.reduce((current, track) =>
+    track.listenCount > current.listenCount ? track : current,
   );
 
-  const lastOneYear = new Date();
-  lastOneYear.setDate(lastOneYear.getDate() - 360);
+  return (
+    <aside className={styles.featured} aria-labelledby="featured-title">
+      <h2 id="featured-title">
+        {featured.listenCount > 0 ? "Popular track" : "Featured track"}
+      </h2>
+      <SongCard track={featured} />
+    </aside>
+  );
+}
 
-  const trendingSongs = songsWithUrls
-    .filter((song) => {
-      return song.createdAt >= lastOneYear;
-    })
-    .slice(0, 10);
-
-  const trendingSongIds = new Set(trendingSongs.map((song) => song.id));
-
-  const categorizedSongs = songsWithUrls
-    .filter(
-      (song) => !trendingSongIds.has(song.id) && song.categories.length > 0,
-    )
-    .reduce(
-      (acc, song) => {
-        const primaryCategory = song.categories[0];
-
-        if (primaryCategory) {
-          const primaryCategoryName = primaryCategory.name;
-          acc[primaryCategoryName] ??= [];
-
-          if (acc[primaryCategoryName].length < 10) {
-            acc[primaryCategoryName].push(song);
-          }
-        }
-
-        return acc;
-      },
-      {} as Record<string, typeof songsWithUrls>,
-    );
-
-  if (
-    trendingSongs.length === 0 &&
-    Object.keys(categorizedSongs).length === 0
-  ) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center p-4 text-center">
-        <Music className="text-muted-foreground size-20" />
-        <h1 className="mt-4 text-2xl font-bold tracking-tight">
-          No Songs Found
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          No songs have been published yet. You can publish a song by going to
-          the &quot;Create Song&quot; page.
-        </p>
+async function Library({ tracks }: { tracks: TrackRequest }) {
+  const results = await tracks;
+  return results.length > 0 ? (
+    <TrackLibrary tracks={results} />
+  ) : (
+    <section className={styles.empty} aria-labelledby="empty-library">
+      <AudioLines size={26} aria-hidden="true" />
+      <div>
+        <h2 id="empty-library">No published tracks yet</h2>
+        <p>Create a song and publish it to share it here.</p>
       </div>
-    );
-  }
+    </section>
+  );
+}
+
+export default function HomePage() {
+  const tracks = loadTracks();
 
   return (
-    <div className="p-4">
-      <div className="flex items-center space-x-2">
-        <Globe2 />
-        <h2 className="text-2xl font-bold tracking-tight">Discover Music</h2>
-      </div>
-      {trendingSongs.length > 0 && (
-        <div className="mt-5">
-          <h3 className="mb-2 text-xl font-semibold">Trending</h3>
-          <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {trendingSongs.map((song) => (
-              <SongCard key={song.id} song={song} />
-            ))}
-          </div>
+    <div className={styles.page}>
+      <header className={styles.intro}>
+        <div className={styles.introArt}>
+          <Image
+            src={studioVinyl}
+            alt=""
+            fill
+            sizes="(max-width: 650px) 100vw, 640px"
+          />
         </div>
-      )}
-      {Object.entries(categorizedSongs)
-        .slice(0, 5)
-        .map(([category, songs]) => (
-          <div key={category} className="mt-5">
-            <h2 className="mb-2 text-xl font-semibold">{category}</h2>
-            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-              {songs.map((song) => (
-                <SongCard key={song.id} song={song} />
-              ))}
-            </div>
+        <div className={styles.introCopy}>
+          <h1>Discover music</h1>
+          <p>Play tracks published by the Dreamtone community.</p>
+          <Button asChild className={styles.create}>
+            <Link href="/create">
+              <Plus aria-hidden="true" />
+              Create a song
+            </Link>
+          </Button>
+        </div>
+        <Suspense fallback={null}>
+          <FeaturedTrack tracks={tracks} />
+        </Suspense>
+      </header>
+      <Suspense
+        fallback={
+          <div
+            className="text-muted-foreground mt-4 flex items-center gap-2 text-sm"
+            role="status"
+          >
+            <LoaderCircle
+              className="size-4 motion-safe:animate-spin"
+              aria-hidden="true"
+            />
+            Loading tracks…
           </div>
-        ))}
+        }
+      >
+        <Library tracks={tracks} />
+      </Suspense>
     </div>
   );
 }

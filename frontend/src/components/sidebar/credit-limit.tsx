@@ -1,12 +1,9 @@
-import { auth } from "@/lib/auth";
+import { getSession } from "@/actions/auth";
 import { db } from "@/lib/db";
 import { cn } from "@/lib/utils";
-import { headers } from "next/headers";
 
 export async function CreditLimit() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getSession();
 
   if (!session) {
     return null;
